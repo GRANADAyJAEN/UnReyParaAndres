@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gran Regata Real — Felipe VI</title>
+<style>
+:root{--gold:#ffd45a;--navy:#071b35;--panel:#102d4d}
+*{box-sizing:border-box}body{margin:0;background:#06172b;color:#fff;font-family:system-ui,Segoe UI,Arial;overflow:hidden}
+#game{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#174d70,#06172b 72%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;gap:8px;background:#071a31;border-bottom:1px solid #ffffff25;z-index:2}
+.brand{font-weight:900;letter-spacing:.7px;color:var(--gold);font-size:clamp(14px,2.4vw,21px)}.sub{font-size:11px;color:#b9d5e8}
+.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#ffffff12;border:1px solid #ffffff25;border-radius:12px;padding:5px 9px;font-size:12px;white-space:nowrap}.pill b{color:var(--gold)}
+main{position:relative;flex:1;min-height:0;display:grid;grid-template-columns: minmax(0,1fr) 220px;gap:10px;padding:10px}
+#stage{position:relative;min-width:0;min-height:0;border:2px solid #8bd6ef66;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0008;background:#087ba5}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#side{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
+.panel{background:linear-gradient(145deg,#143b5e,#0a2441);border:1px solid #ffffff22;border-radius:15px;padding:11px;box-shadow:0 5px 15px #0003}
+.panel h3{margin:0 0 7px;color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.7px}
+.big{font-size:22px;font-weight:900}.muted{color:#b6d2e5;font-size:12px;line-height:1.4}
+button{border:0;border-radius:12px;padding:10px 13px;font-weight:850;color:#10243b;background:linear-gradient(#ffe58c,#ffbd36);cursor:pointer;box-shadow:0 4px 0 #9c6414;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #9c6414}button.secondary{background:#244b6b;color:white;box-shadow:0 4px 0 #102b45;border:1px solid #ffffff25}button:disabled{opacity:.45}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.bar{height:9px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:6px 0}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#54e3b2,#ffe06b);border-radius:20px}
+#overlay{position:absolute;inset:0;background:linear-gradient(135deg,#06172beF,#0a4775e8);display:flex;align-items:center;justify-content:center;padding:18px;z-index:4}
+.modal{max-width:570px;width:100%;max-height:100%;overflow:auto;background:linear-gradient(145deg,#16466b,#09223f);border:1px solid #ffffff44;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 70px #0009;text-align:center}
+.crest{font-size:42px}.modal h1{font-size:clamp(25px,5vw,42px);line-height:1.02;margin:7px 0;color:var(--gold)}.modal p{color:#d5e8f4;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0;text-align:left}.feature{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:10px;font-size:12px}
+#toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#08223aee;border:1px solid #ffe17c;border-radius:20px;padding:9px 14px;font-weight:800;z-index:3;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+#mobile{display:none;position:absolute;bottom:12px;left:12px;right:12px;justify-content:space-between;align-items:end;pointer-events:none;z-index:2}
+.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:42px 42px;gap:5px;pointer-events:auto}.pad button,.sailbtn{padding:0;background:#092744cc;color:white;border:1px solid #ffffff55;box-shadow:none;font-size:19px;backdrop-filter:blur(5px)}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.sailbtn{height:88px;width:68px;border-radius:16px;font-size:12px;font-weight:900}
+footer{padding:5px 12px 8px;text-align:center;color:#8fb4ca;font-size:10px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:6px;gap:6px}#side{display:none}.stats .pill:nth-child(3){display:none}header{padding:7px 9px}.sub{display:none}#mobile{display:flex}footer{padding:3px}}
+@media(max-height:500px){header{padding:4px 9px}.pill{padding:3px 6px}main{padding:4px}footer{display:none}#mobile{bottom:5px}.pad{grid-template-columns:40px 40px 40px;grid-template-rows:34px 34px}}
+</style></head>
+<body><div id="game">
+<header><div><div class="brand">👑 GRAN REGATA REAL</div><div class="sub">Desafío náutico · Edición Felipe VI</div></div><div class="stats"><div class="pill">⏱ <b id="time">00:00</b></div><div class="pill">🏁 <b id="checkpoint">0/7</b></div><div class="pill">⭐ <b id="stars">0</b></div><div class="pill">🏆 <b id="best">—</b></div></div></header>
+<main><section id="stage"><canvas id="c"></canvas><div id="toast"></div><div id="mobile">
+<div class="pad"><button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button></div>
+<button class="sailbtn" data-key=" ">IZAR<br>VELA<br>⛵</button></div>
+<div id="overlay"><div class="modal" id="modal"><div class="crest">🇪🇸 ⛵ 👑</div><h1>LA GRAN REGATA REAL</h1><p>Surca las aguas, domina el viento y completa el recorrido de las siete boyas. ¡La copa te espera!</p><div class="grid"><div class="feature">🎮 <b>Controles</b><br>Flechas o WASD para navegar. Espacio para impulsar la vela.</div><div class="feature">📱 <b>Móvil</b><br>Usa los controles táctiles de la pantalla.</div><div class="feature">🌬️ <b>Viento dinámico</b><br>Aprovecha las rachas para ganar velocidad.</div><div class="feature">⭐ <b>Retos</b><br>Recoge estrellas y consigue medallas.</div></div><div class="actions" style="justify-content:center"><button id="start">¡ZARPAR!</button><button class="secondary" id="how">CÓMO JUGAR</button></div><p class="muted" id="help" style="display:none">Pasa cerca de cada boya en orden (1 a 7). Las siete están siempre dentro del agua y del recorrido. No choques con las rocas. Mantén ↑ para avanzar, ←/→ para girar y espacio para dar un impulso de vela.</p></div></div>
+</section>
+<aside id="side">
+<div class="panel"><h3>Tu travesía</h3><div class="big" id="mission">Salida real</div><div class="muted" id="objective">Completa las siete boyas en orden.</div><div class="bar"><span id="progress"></span></div><div class="muted" id="progressText">Recorrido: 0%</div></div>
+<div class="panel"><h3>Condiciones del mar</h3><div>🌬️ Viento: <b id="wind">NE 12 nudos</b></div><div>⛵ Velocidad: <b id="speed">0 nudos</b></div><div>🧭 Rumbo: <b id="heading">N</b></div><div class="muted" id="weather">Mar en calma. ¡Buena navegación!</div></div>
+<div class="panel"><h3>Reglas de la regata</h3><div class="muted">• Boyas en orden, de la 1 a la 7.<br>• Recoge las estrellas del recorrido.<br>• Evita las rocas y no te salgas del campo.<br>• Termina antes de que acabe el tiempo de bonificación.</div></div>
+<div class="panel"><h3>Récord y premios</h3><div class="big" id="medal">—</div><div class="muted" id="award">Completa tu primera regata para ganar una medalla.</div></div>
+<div class="actions"><button id="pause" class="secondary" disabled>Ⅱ Pausa</button><button id="restart" class="secondary">↻ Reiniciar</button></div>
+</aside></main><footer>Juego recreativo inspirado en la vela y la navegación. Felipe VI es el tema de la aventura; no es una simulación oficial de la Casa Real.</footer></div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+let W=1000,H=650, running=false,paused=false,finished=false,last=0,elapsed=0,keys={},toastTimer=0;
+let boat,buoys=[],stars=[],rocks=[],particles=[],windAngle=-.45,windPower=12,checkpoint=0,score=0,boost=100, best=Number(localStorage.getItem('regataBest')||0);
+$('best').textContent=best?best.toFixed(1)+'s':'—';
+function resize(){let r=stage.getBoundingClientRect();let d=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(250,r.height);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);if(!running)layout();draw()}
+function layout(){
+ // Coordinates normalized so every buoy is safely inside the playable sea.
+ const pts=[[.16,.78],[.28,.58],[.43,.34],[.57,.54],[.70,.25],[.82,.47],[.72,.78]];
+ buoys=pts.map((p,i)=>({x:W*p[0],y:H*p[1],n:i+1,r:13,passed:false}));
+ stars=[[.22,.39],[.38,.75],[.52,.18],[.65,.68],[.87,.30]].map((p,i)=>({x:W*p[0],y:H*p[1],got:false,phase:i}));
+ rocks=[[.48,.88],[.91,.65],[.08,.24]].map(p=>({x:W*p[0],y:H*p[1],r:17}));
+ boat={x:W*.08,y:H*.88,a:-.72,v:0,turn:0};
+}
+function reset(){layout();checkpoint=0;score=0;elapsed=0;boost=100;particles=[];running=false;paused=false;finished=false;keys={};updateUI();$('overlay').style.display='flex';$('modal').innerHTML=`<div class="crest">🇪🇸 ⛵ 👑</div><h1>¡LISTOS PARA ZARPAR!</h1><p>El recorrido está preparado. Las siete boyas están colocadas dentro del mar.</p><div class="grid"><div class="feature">🎯 Objetivo<br>Rodea las 7 boyas en orden.</div><div class="feature">⭐ Bonus<br>Recoge estrellas para sumar puntos.</div><div class="feature">🌬️ Viento<br>Usa la vela para acelerar.</div><div class="feature">🏆 Premio<br>Consigue tu medalla de regatista.</div></div><button id="start">¡EMPEZAR REGATA!</button>`;$('start').onclick=startGame;$('pause').disabled=true;$('pause').textContent='Ⅱ Pausa';draw()}
+function startGame(){if(finished)reset();$('overlay').style.display='none';running=true;paused=false;finished=false;last=performance.now();$('pause').disabled=false;canvas.focus();requestAnimationFrame(loop);toast('¡Regata iniciada! Boya 1, ¡a por ella!')}
+function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1900)}
+function loop(ts){if(!running)return;let dt=Math.min((ts-last)/1000,.035);last=ts;if(!paused&&!finished)update(dt);draw();if(running)requestAnimationFrame(loop)}
+function update(dt){
+ elapsed+=dt;windAngle+=dt*.10;windPower=10+Math.sin(elapsed*.42)*4+Math.sin(elapsed*.13)*2;
+ let left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,down=keys.ArrowDown||keys.KeyS,sail=keys.Space;
+ let steer=(right?1:0)-(left?1:0);boat.a+=steer*2.35*dt*(.45+Math.min(boat.v/170,1));
+ let windDot=Math.cos(boat.a-windAngle);
+ let accel=up?115:0;if(sail&&boost>0){accel+=100;boost=Math.max(0,boost-26*dt)}else boost=Math.min(100,boost+10*dt);
+ boat.v+=(accel+windDot*windPower*2.1-boat.v*(down?3.5:1.05))*dt;
+ boat.v=Math.max(-40,Math.min(260,boat.v));
+ boat.x+=Math.cos(boat.a)*boat.v*dt;boat.y+=Math.sin(boat.a)*boat.v*dt;
+ // Soft boundaries keep the boat in the water and prevent inaccessible checkpoints.
+ let margin=27; if(boat.x<margin){boat.x=margin;boat.v*=.55}if(boat.x>W-margin){boat.x=W-margin;boat.v*=.55}if(boat.y<margin){boat.y=margin;boat.v*=.55}if(boat.y>H-margin){boat.y=H-margin;boat.v*=.55}
+ // Buoy checkpoints are generous and all reachable.
+ if(checkpoint<7){let b=buoys[checkpoint];if(Math.hypot(boat.x-b.x,boat.y-b.y)<37){b.passed=true;checkpoint++;score+=100;showToast(checkpoint===7?'¡Última boya superada! Ve a meta.':'¡Boya '+checkpoint+' superada! +100 puntos');}}
+ for(let s of stars)if(!s.got&&Math.hypot(boat.x-s.x,boat.y-s.y)<25){s.got=true;score+=50;showToast('⭐ ¡Estrella recogida! +50')}
+ for(let r of rocks)if(Math.hypot(boat.x-r.x,boat.y-r.y)<r.r+13){boat.v*=-.35;score=Math.max(0,score-10);boat.x+=Math.cos(boat.a+Math.PI)*12;boat.y+=Math.sin(boat.a+Math.PI)*12;showToast('¡Cuidado con las rocas!')}
+ if(checkpoint===7&&Math.hypot(boat.x-W*.08,boat.y-H*.88)<42){finish()}
+ // wake particles
+ if(boat.v>55&&Math.random()<.7){particles.push({x:boat.x-Math.cos(boat.a)*17,y:boat.y-Math.sin(boat.a)*17,life:.6})}
+ particles=particles.filter(p=>p.life>0);particles.forEach(p=>p.life-=dt);
+ updateUI();
+}
+function finish(){finished=true;running=false;let t=elapsed;let medal=t<55?'🥇 ORO':t<85?'🥈 PLATA':'🥉 BRONCE';if(!best||t<best){best=t;localStorage.setItem('regataBest',best)}$('best').textContent=best.toFixed(1)+'s';$('medal').textContent=medal;$('award').textContent='¡Has completado las siete boyas! Puntuación: '+score+' puntos.';$('overlay').style.display='flex';$('modal').innerHTML=`<div class="crest">🏆</div><h1>¡REGATA COMPLETADA!</h1><p style="font-size:25px;color:#ffe17c;font-weight:900">${medal}</p><p>Tiempo: <b>${elapsed.toFixed(1)} segundos</b><br>Puntuación: <b>${score} puntos</b><br>Estrellas: <b>${stars.filter(s=>s.got).length}/5</b></p><p>¡Enhorabuena, capitán! Has demostrado tener espíritu de regatista.</p><button id="start">VOLVER A COMPETIR</button>`;$('start').onclick=reset;$('pause').disabled=true}
+function updateUI(){$('time').textContent=new Date(elapsed*1000).toISOString().slice(14,19);$('checkpoint').textContent=checkpoint+'/7';$('stars').textContent=score;$('progress').style.width=(checkpoint/7*100)+'%';$('progressText').textContent='Recorrido: '+Math.round(checkpoint/7*100)+'%';$('speed').textContent=Math.round(Math.abs(boat.v)*.08)+' nudos';$('wind').textContent=(windAngle<0?'NE':'SE')+' '+Math.round(windPower)+' nudos';$('heading').textContent=['E','SE','S','SO','O','NO','N','NE'][Math.round(((boat.a%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];}
+function draw(){
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);
+ // sea base and animated wave lines
+ let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#087ba5');g.addColorStop(.55,'#08648e');g.addColorStop(1,'#06466f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.22;for(let y=15;y<H;y+=34){ctx.beginPath();for(let x=0;x<=W;x+=8){let yy=y+Math.sin(x*.018+y*.025+elapsed*.8)*4;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.strokeStyle='#b8f5ff';ctx.lineWidth=1.2;ctx.stroke()}ctx.restore();
+ // subtle course line
+ ctx.save();ctx.setLineDash([8,10]);ctx.strokeStyle='#ffffff45';ctx.lineWidth=2;ctx.beginPath();buoys.forEach((b,i)=>i?ctx.lineTo(b.x,b.y):ctx.moveTo(b.x,b.y));ctx.stroke();ctx.restore();
+ // finish/start marker
+ ctx.fillStyle='#ffe17c';ctx.beginPath();ctx.arc(W*.08,H*.88,25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#073353';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('META',W*.08,H*.885+4);
+ rocks.forEach(r=>{ctx.fillStyle='#536d79';ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8da6a8';ctx.beginPath();ctx.arc(r.x-5,r.y-6,6,0,Math.PI*2);ctx.fill()});
+ stars.forEach(s=>{if(s.got)return;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(elapsed*.7+s.phase);ctx.fillStyle='#ffe36a';ctx.strokeStyle='#fff3b0';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2,r=i%2?6:13;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()});
+ buoys.forEach((b,i)=>{ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle=b.passed?'#4ce0a5':(i===checkpoint?'#ffdf55':'#f5f8fa');ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#073b59';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#07304b';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,0,1);ctx.fillStyle='#fff';ctx.fillRect(-2,-24,4,11);ctx.fillStyle=b.passed?'#39d59b':(i%2?'#f04c51':'#ffb52e');ctx.beginPath();ctx.moveTo(2,-24);ctx.lineTo(13,-20);ctx.lineTo(2,-16);ctx.closePath();ctx.fill();if(i===checkpoint){ctx.strokeStyle='#ffe17c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,20+Math.sin(elapsed*5)*3,0,Math.PI*2);ctx.stroke()}ctx.restore()});
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.6)*.5;ctx.fillStyle='#d5faff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
+ if(boat){ctx.save();ctx.translate(boat.x,boat.y);ctx.rotate(boat.a);ctx.fillStyle='#062d48';ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(-15,-10);ctx.lineTo(-11,0);ctx.lineTo(-15,10);ctx.closePath();ctx.fill();ctx.fillStyle='#f8f6e8';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(-7,-31);ctx.lineTo(-7,-2);ctx.closePath();ctx.fill();ctx.fillStyle='#d83d42';ctx.beginPath();ctx.moveTo(-2,1);ctx.lineTo(-2,24);ctx.lineTo(-8,1);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(-5,-31);ctx.stroke();ctx.restore()}
+ // mini compass and wind arrow
+ ctx.save();ctx.fillStyle='#052e4dcc';ctx.beginPath();ctx.roundRect(W-75,15,60,55,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('VIENTO',W-45,30);ctx.translate(W-45,49);ctx.rotate(windAngle);ctx.fillStyle='#ffe17c';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-6,4);ctx.lineTo(0,1);ctx.lineTo(6,4);ctx.closePath();ctx.fill();ctx.restore();
+}
+window.addEventListener('keydown',e=>{let k=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k))e.preventDefault();keys[k]=true;if(k==='Escape'&&running)togglePause()},{passive:false});
+window.addEventListener('keyup',e=>{keys[e.code]=false});window.addEventListener('blur',()=>keys={});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k===' '?'Space':k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k===' '?'Space':k]=false))});
+function togglePause(){if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Seguir':'Ⅱ Pausa';if(paused)showToast('Regata en pausa');else{last=performance.now();showToast('¡Seguimos navegando!')}}
+$('pause').onclick=togglePause;$('restart').onclick=reset;$('how').onclick=()=>{$('help').style.display=$('help').style.display==='none'?'block':'none'};$('start').onclick=startGame;
+window.addEventListener('resize',resize);resize();layout();draw();
+})();
+</script></body></html>
